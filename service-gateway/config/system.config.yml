@@ -1,0 +1,28 @@
+# Core
+db:
+  redis:
+    emulate: true
+    namespace: EG
+
+plugins:
+  auth-check:
+    # Prefer referencing the plugin folder so the loader can resolve package.json or index.js.
+    # If your plugin uses a specific manifest file, change this to the exact filename (e.g. manifest.json).
+    package: ./plugins/auth-check-plugin
+
+crypto:
+  cipherKey: sensitiveKey
+  algorithm: aes256
+  saltRounds: 10
+
+# OAuth2 Settings
+session:
+  secret: keyboard cat
+  resave: false
+  saveUninitialized: false
+accessTokens:
+  timeToExpiry: 7200000
+refreshTokens:
+  timeToExpiry: 7200000
+authorizationCodes:
+  timeToExpiry: 300000

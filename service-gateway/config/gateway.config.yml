@@ -1,0 +1,106 @@
+http:
+  port: 8082
+
+admin:
+  port: 9876
+  host: localhost
+
+apiEndpoints:
+  movies:
+    host: localhost
+    paths: /api/movies(/*)
+
+  users:
+    host: localhost
+    paths: /api/users(/*)
+
+  auth:
+    host: localhost
+    paths: /api/auth(/*) 
+
+serviceEndpoints:
+  movies:
+    url: "http://localhost:5000"
+
+  users:
+    url: "http://localhost:6000"
+
+  auth:
+    url: "http://localhost:7000"
+
+policies:
+  - auth-check
+  - basic-auth
+  - cors
+  - expression
+  - key-auth
+  - log
+  - oauth2
+  - proxy
+  - rate-limit
+
+pipelines:
+  movies:
+    apiEndpoints:
+      - movies
+    policies:
+      - auth-check: {}
+      - rate-limit:
+          action:
+            max: 100
+            windowMS: 1000
+            message: to many requests from this ip address
+      - cors:
+          action:
+            origin: "*"
+            methods: "GET,POST,PUT,DELETE"
+            allowedHeaders: "Content-Type, Authorization"
+      - log:
+          action:
+            message: "Movies API call → ${req.method} ${req.url}"
+      - proxy:
+          action:
+            serviceEndpoint: movies
+            changeOrigin: true
+  users:
+    apiEndpoints:
+      - users
+    policies:
+      - rate-limit:
+          action:
+            max: 100
+            windowMS: 1000
+            message: to many requests from this ip address
+      - cors:
+          action:
+            origin: "*"
+            methods: "GET,POST,PUT,DELETE"
+            allowedHeaders: "Content-Type, Authorization"
+      - log:
+          action:
+            message: "Users API call → ${req.method} ${req.url}"
+      - proxy:
+          action:
+            serviceEndpoint: users
+            changeOrigin: true
+  auth:
+    apiEndpoints:
+      - auth
+    policies:
+      - rate-limit:
+          action:
+            max: 100
+            windowMS: 1000
+            message: to many requests from this ip address
+      - cors:
+          action:
+            origin: "*"
+            methods: "GET,POST,PUT,DELETE"
+            allowedHeaders: "Content-Type, Authorization"
+      - log:
+          action:
+            message: "Auth API call → ${req.method} ${req.url}"
+      - proxy:
+          action:
+            serviceEndpoint: auth
+            changeOrigin: true            
